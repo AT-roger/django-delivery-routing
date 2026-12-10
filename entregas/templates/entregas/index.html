@@ -1,0 +1,24 @@
+<!doctype html>
+{% load static %}
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'entregas/dashboard.css' %}">
+  <title>Mapa de entregas</title>
+</head>
+<body>
+  <header class="topbar">
+    <a href="{% url 'home' %}">Painel de entregas</a>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit">Sair</button>
+    </form>
+  </header>
+  <main class="dashboard">
+    <h1>Mapa de entregas</h1>
+    <p>Localizações de exemplo em Fortaleza.</p>
+    <iframe title="Mapa de entregas em Fortaleza" srcdoc="{{ map_html }}"></iframe>
+  </main>
+</body>
+</html>
