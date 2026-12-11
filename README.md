@@ -4,7 +4,13 @@ Protótipo de painel de entregas com autenticação Django e um mapa interativo 
 
 ## Notebook de roteirização
 
-O [notebook de experimentos](notebooks/LassaUpdateAPIDB.ipynb) reúne a preparação de dados geográficos de Fortaleza, a simulação de entregas, o agrupamento de destinos e a comparação de métodos de roteirização, incluindo vizinho mais próximo e 2-opt. A versão original está no [Google Colab](https://colab.research.google.com/drive/1w0VfhTtjRizlPUfEVmGWfPVsABMDUkbs).
+**O método principal combina vizinho mais próximo com múltiplos pontos de partida e refinamento 2-opt.** O [notebook](notebooks/LassaUpdateAPIDB.ipynb) testa todos os pontos como início nas células que gravam as rotas. Para cada ponto de partida, o vizinho mais próximo monta a primeira sequência de paradas. O 2-opt tenta encurtá-la invertendo trechos, e a função guarda a rota de menor custo encontrada. Esse procedimento é usado para ordenar os destinos e, depois de separá-los conforme a capacidade dos veículos, para gerar a rota de cada grupo.
+
+O notebook também contém experimentos separados com agrupamento hierárquico por ligação completa, K-means seguido de vizinho mais próximo e uma formulação do Problema de Roteirização de Veículos Capacitado (CVRP) no Gurobi. O painel Django público exibe um mapa com marcadores demonstrativos. O cálculo de rotas fica no notebook.
+
+O custo usa as coordenadas dos pontos, sem consulta à malha viária. Na versão arquivada, a fórmula de distância do vizinho mais próximo subtrai componentes do mesmo ponto e a função de custo do 2-opt conta o trecho de retorno duas vezes. As rotas do notebook são resultados experimentais.
+
+A versão original está no [Google Colab](https://colab.research.google.com/drive/1w0VfhTtjRizlPUfEVmGWfPVsABMDUkbs).
 
 As células que carregam o GeoJSON dos bairros e o CSV de entregas usam caminhos do Google Drive. As células que gravam entregas e rotas esperam o esquema SQLite do trabalho original. Execute esses experimentos em um diretório separado, com uma cópia descartável do banco e seus próprios arquivos de entrada. O notebook está versionado sem as saídas salvas das células.
 
