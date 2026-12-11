@@ -4,6 +4,26 @@ Sistema de gerenciamento de entregas em Django, portado do projeto CC0464. Inclu
 
 Este repositório inclui código, migrações e recursos da interface. Cada instalação começa com um SQLite novo e sem cadastros ou mapas salvos.
 
+## Capturas do sistema
+
+As capturas abaixo usam dados fictícios. O mapa é esquemático e mostra duas rotas de exemplo.
+
+![Painel com mapa esquemático, duas rotas e seis paradas fictícias](docs/img/mapa-de-entregas.png)
+
+<details>
+<summary>Ver lista de entregas</summary>
+
+![Lista de entregas fictícias com filtros de data, cliente, status, motorista e produto](docs/img/lista-de-entregas.png)
+
+</details>
+
+<details>
+<summary>Ver histórico de auditoria</summary>
+
+![Histórico de auditoria com registros fictícios de login, criação e atualização de entregas](docs/img/auditoria.png)
+
+</details>
+
 ## Notebook de roteirização
 
 **O método principal combina vizinho mais próximo com múltiplos pontos de partida e refinamento 2-opt.** O [notebook](notebooks/LassaUpdateAPIDB.ipynb) testa todos os pontos como início nas células que gravam as rotas. Para cada ponto de partida, o vizinho mais próximo monta a primeira sequência de paradas. O 2-opt tenta encurtá-la invertendo trechos, e a função guarda a rota de menor custo encontrada. Esse procedimento é usado para ordenar os destinos e, depois de separá-los conforme a capacidade dos veículos, para gerar a rota de cada grupo.
