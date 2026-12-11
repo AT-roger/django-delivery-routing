@@ -1,0 +1,142 @@
+{% extends 'entregas/base.html' %}
+
+{% block title %}Motoristas - Entregas ML{% endblock %}
+
+{% block content %}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Lista de Motoristas</h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="form-row mb-3">
+            <div class="col-md-2"><input name="nome" value="{{ nome }}" class="form-control" placeholder="Nome"></div>
+            <div class="col-md-2"><input name="cpf" value="{{ cpf }}" class="form-control" placeholder="CPF"></div>
+            <div class="col-md-2"><input name="cnh" value="{{ cnh }}" class="form-control" placeholder="CNH"></div>
+            <div class="col-md-2"><input name="telefone" value="{{ telefone }}" class="form-control" placeholder="Telefone"></div>
+            <div class="col-md-2">
+                <select name="status" class="form-control">
+                    <option value="">Todos os status</option>
+                    <option value="Ativo" {% if status == 'Ativo' %}selected{% endif %}>Ativo</option>
+                    <option value="Inativo" {% if status == 'Inativo' %}selected{% endif %}>Inativo</option>
+                    <option value="Licença" {% if status == 'Licença' %}selected{% endif %}>Licença</option>
+                    <option value="Férias" {% if status == 'Férias' %}selected{% endif %}>Férias</option>
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-primary btn-block">Filtrar</button></div>
+        </form>
+
+        <p><strong>{{ total_resultados }}</strong> motoristas encontrados</p>
+
+        <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th><a href="?ordenar_por=nome&{{ filtros_url }}">Nome</a></th>
+                        <th><a href="?ordenar_por=cpf&{{ filtros_url }}">CPF</a></th>
+                        <th><a href="?ordenar_por=cnh&{{ filtros_url }}">CNH</a></th>
+                        <th><a href="?ordenar_por=telefone&{{ filtros_url }}">Telefone</a></th>
+                        <th><a href="?ordenar_por=status&{{ filtros_url }}">Status</a></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for motorista in motoristas %}
+                    <tr>
+                        <td>{{ motorista.nome }}</td>
+                        <td>{{ motorista.cpf }}</td>
+                        <td>{{ motorista.cnh }}</td>
+                        <td>{{ motorista.telefone }}</td>
+                        <td>
+                            {% if motorista.status == 'Ativo' %}
+                                <span class="badge badge-success">Ativo</span>
+                            {% elif motorista.status == 'Inativo' %}
+                                <span class="badge badge-secondary">Inativo</span>
+                            {% elif motorista.status == 'Licença' %}
+                                <span class="badge badge-warning">Licença</span>
+                            {% else %}
+                                <span class="badge badge-info">Férias</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center">Nenhum motorista encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação Corrigida -->
+        {% if motoristas.has_other_pages %}
+        <nav aria-label="Navegação de páginas">
+            <ul class="pagination justify-content-center">
+                <!-- Primeira página -->
+                {% if motoristas.number > 3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1&{{ filtros_url }}" aria-label="Primeira página">
+                            <span aria-hidden="true">&laquo;&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Página anterior -->
+                {% if motoristas.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ motoristas.previous_page_number }}&{{ filtros_url }}" aria-label="Página anterior">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Páginas ao redor da atual -->
+                {% for page_num in motoristas.paginator.page_range %}
+                    {% if page_num == motoristas.number %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                    {% elif page_num > motoristas.number|add:'-3' and page_num < motoristas.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_num }}&{{ filtros_url }}">{{ page_num }}</a>
+                        </li>
+                    {% elif page_num == motoristas.number|add:'-3' and page_num > 1 %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% elif page_num == motoristas.number|add:'3' and page_num < motoristas.paginator.num_pages %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Próxima página -->
+                {% if motoristas.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ motoristas.next_page_number }}&{{ filtros_url }}" aria-label="Próxima página">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Última página -->
+                {% if motoristas.number < motoristas.paginator.num_pages|add:'-2' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ motoristas.paginator.num_pages }}&{{ filtros_url }}" aria-label="Última página">
+                            <span aria-hidden="true">&raquo;&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <!-- Informações da paginação -->
+        <div class="text-center text-muted mt-2">
+            <small>
+                Página {{ motoristas.number }} de {{ motoristas.paginator.num_pages }}
+                ({{ motoristas.start_index }}-{{ motoristas.end_index }} de {{ motoristas.paginator.count }} resultados)
+            </small>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

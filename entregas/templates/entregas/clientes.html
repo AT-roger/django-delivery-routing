@@ -1,0 +1,121 @@
+{% extends 'entregas/base.html' %}
+
+{% block title %}Clientes - Entregas ML{% endblock %}
+
+{% block content %}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Lista de Clientes</h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="form-row mb-3">
+            <div class="col-md-3"><input name="nome" value="{{ nome }}" class="form-control" placeholder="Nome"></div>
+            <div class="col-md-2"><input name="cpf" value="{{ cpf }}" class="form-control" placeholder="CPF"></div>
+            <div class="col-md-3"><input name="telefone" value="{{ telefone }}" class="form-control" placeholder="Telefone"></div>
+            <div class="col-md-3"><input name="email" value="{{ email }}" class="form-control" placeholder="E-mail"></div>
+            <div class="col-md-1"><button class="btn btn-primary btn-block">Filtrar</button></div>
+        </form>
+
+        <p><strong>{{ total_resultados }}</strong> clientes encontrados</p>
+
+        <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th><a href="?ordenar_por=nome&{{ filtros_url }}">Nome</a></th>
+                        <th><a href="?ordenar_por=cpf&{{ filtros_url }}">CPF</a></th>
+                        <th><a href="?ordenar_por=telefone&{{ filtros_url }}">Telefone</a></th>
+                        <th><a href="?ordenar_por=email&{{ filtros_url }}">E-mail</a></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td>{{ cliente.nome }}</td>
+                        <td>{{ cliente.cpf }}</td>
+                        <td>{{ cliente.telefone }}</td>
+                        <td>{{ cliente.email }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center">Nenhum cliente encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação Corrigida Git: (AT-roger) -->
+        {% if clientes.has_other_pages %}
+        <nav aria-label="Navegação de páginas">
+            <ul class="pagination justify-content-center">
+                <!-- Primeira página -->
+                {% if clientes.number > 3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1&{{ filtros_url }}" aria-label="Primeira página">
+                            <span aria-hidden="true">&laquo;&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Página anterior -->
+                {% if clientes.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ clientes.previous_page_number }}&{{ filtros_url }}" aria-label="Página anterior">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Páginas ao redor da atual -->
+                {% for page_num in clientes.paginator.page_range %}
+                    {% if page_num == clientes.number %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                    {% elif page_num > clientes.number|add:'-3' and page_num < clientes.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_num }}&{{ filtros_url }}">{{ page_num }}</a>
+                        </li>
+                    {% elif page_num == clientes.number|add:'-3' and page_num > 1 %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% elif page_num == clientes.number|add:'3' and page_num < clientes.paginator.num_pages %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Próxima página -->
+                {% if clientes.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ clientes.next_page_number }}&{{ filtros_url }}" aria-label="Próxima página">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Última página -->
+                {% if clientes.number < clientes.paginator.num_pages|add:'-2' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ clientes.paginator.num_pages }}&{{ filtros_url }}" aria-label="Última página">
+                            <span aria-hidden="true">&raquo;&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <!-- Informações da paginação -->
+        <div class="text-center text-muted mt-2">
+            <small>
+                Página {{ clientes.number }} de {{ clientes.paginator.num_pages }}
+                ({{ clientes.start_index }}-{{ clientes.end_index }} de {{ clientes.paginator.count }} resultados)
+            </small>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

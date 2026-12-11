@@ -1,0 +1,193 @@
+{% extends 'entregas/base.html' %}
+
+{% block title %}Entregas - Entregas ML{% endblock %}
+
+{% block content %}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Lista de Entregas</h6>
+    </div>
+    <div class="card-body">
+        <!-- Filtros -->
+        <form method="get" class="form-row mb-3">
+            <div class="col-md-2">
+                <input name="data_entrega" value="{{ data_entrega }}" class="form-control" type="date" placeholder="Data">
+            </div>
+            <div class="col-md-2">
+                <input name="cliente" value="{{ cliente }}" class="form-control" placeholder="Cliente">
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-control">
+                    <option value="">Todos os Status</option>
+                    <option value="Pendente" {% if status == 'Pendente' %}selected{% endif %}>Pendente</option>
+                    <option value="Entregue" {% if status == 'Entregue' %}selected{% endif %}>Entregue</option>
+                    <option value="Cancelada" {% if status == 'Cancelada' %}selected{% endif %}>Cancelada</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input name="motorista" value="{{ motorista }}" class="form-control" placeholder="Motorista">
+            </div>
+            <div class="col-md-2">
+                <input name="produto" value="{{ produto }}" class="form-control" placeholder="Produto">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary btn-block">Filtrar</button>
+            </div>
+        </form>
+
+        <p><strong>{{ total_resultados }}</strong> entregas encontradas</p>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                <thead class="thead-light">
+                    <tr>
+                        <th><a href="?ordenar_por=data_entrega&{{ filtros_url }}" class="text-dark">Data</a></th>
+                        <th><a href="?ordenar_por=cliente__nome&{{ filtros_url }}" class="text-dark">Cliente</a></th>
+                        <th><a href="?ordenar_por=produto&{{ filtros_url }}" class="text-dark">Produto</a></th>
+                        <th>Endereço</th>
+                        <th><a href="?ordenar_por=motorista__nome&{{ filtros_url }}" class="text-dark">Motorista</a></th>
+                        <th><a href="?ordenar_por=veiculo__placa&{{ filtros_url }}" class="text-dark">Veículo</a></th>
+                        <th><a href="?ordenar_por=status_entrega&{{ filtros_url }}" class="text-dark">Status</a></th>
+                        <th><a href="?ordenar_por=valor&{{ filtros_url }}" class="text-dark">Valor</a></th>
+                        <!-- REMOVIDO: <th>Ações</th> -->
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entrega in entregas %}
+                    <tr>
+                        <td>{{ entrega.data_entrega|date:"d/m/Y" }}</td>
+                        <td>
+                            <strong>{{ entrega.cliente.nome }}</strong><br>
+                            <small class="text-muted">{{ entrega.cliente.cpf }}</small>
+                        </td>
+                        <td>
+                            <span class="font-weight-bold">{{ entrega.produto }}</span>
+                            {% if entrega.observacoes %}
+                                <br><small class="text-muted">{{ entrega.observacoes|truncatechars:50 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div>
+                                <strong>{{ entrega.cep_destino.logradouro }}, {{ entrega.numero_endereco }}</strong>
+                                {% if entrega.complemento %}
+                                    <br><small>{{ entrega.complemento }}</small>
+                                {% endif %}
+                                <br><small class="text-muted">{{ entrega.cep_destino.bairro }} - CEP: {{ entrega.cep_destino.cep }}</small>
+                                <br><span class="badge badge-secondary badge-sm">{{ entrega.tipo_local }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <strong>{{ entrega.motorista.nome }}</strong><br>
+                            <small class="text-muted">{{ entrega.motorista.telefone }}</small>
+                        </td>
+                        <td>
+                            <strong>{{ entrega.veiculo.placa }}</strong><br>
+                            <small class="text-muted">{{ entrega.veiculo.modelo }}</small>
+                        </td>
+                        <td>
+                            {% if entrega.status_entrega == 'Pendente' %}
+                                <span class="badge badge-warning">{{ entrega.status_entrega }}</span>
+                            {% elif entrega.status_entrega == 'Entregue' %}
+                                <span class="badge badge-success">{{ entrega.status_entrega }}</span>
+                            {% elif entrega.status_entrega == 'Cancelada' %}
+                                <span class="badge badge-danger">{{ entrega.status_entrega }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if entrega.valor %}
+                                <strong>R$ {{ entrega.valor|floatformat:2 }}</strong>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <!-- REMOVIDO: <td> com botões de ações -->
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="fas fa-box-open fa-2x mb-2"></i><br>
+                            Nenhuma entrega encontrada.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <!-- Paginação -->
+        {% if entregas.has_other_pages %}
+        <nav aria-label="Navegação de páginas">
+            <ul class="pagination justify-content-center">
+                <!-- Primeira página -->
+                {% if entregas.number > 3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1&{{ filtros_url }}" aria-label="Primeira página">
+                            <span aria-hidden="true">&laquo;&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Página anterior -->
+                {% if entregas.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ entregas.previous_page_number }}&{{ filtros_url }}" aria-label="Página anterior">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Páginas ao redor da atual -->
+                {% for page_num in entregas.paginator.page_range %}
+                    {% if page_num == entregas.number %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                    {% elif page_num > entregas.number|add:'-3' and page_num < entregas.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_num }}&{{ filtros_url }}">{{ page_num }}</a>
+                        </li>
+                    {% elif page_num == entregas.number|add:'-3' and page_num > 1 %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% elif page_num == entregas.number|add:'3' and page_num < entregas.paginator.num_pages %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Próxima página -->
+                {% if entregas.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ entregas.next_page_number }}&{{ filtros_url }}" aria-label="Próxima página">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Última página -->
+                {% if entregas.number < entregas.paginator.num_pages|add:'-2' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ entregas.paginator.num_pages }}&{{ filtros_url }}" aria-label="Última página">
+                            <span aria-hidden="true">&raquo;&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <!-- Informações da paginação -->
+        <div class="text-center text-muted mt-2">
+            <small>
+                Página {{ entregas.number }} de {{ entregas.paginator.num_pages }}
+                ({{ entregas.start_index }}-{{ entregas.end_index }} de {{ entregas.paginator.count }} resultados)
+            </small>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

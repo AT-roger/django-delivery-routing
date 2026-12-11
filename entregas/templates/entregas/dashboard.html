@@ -1,0 +1,102 @@
+{% extends 'entregas/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Entregas ML{% endblock %}
+
+{% block extra_css %}
+<script src="{% static 'entregas/vendor/chart.js/Chart.min.js' %}"></script>
+<style>
+#mapFrame {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.chart-area {
+    height: 100%;
+}
+
+.message-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    padding: 2rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card shadow mb-4" style="height: 85vh;">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">Mapa de Entregas</h6>
+            <div class="dropdown no-arrow">
+                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in"
+                    aria-labelledby="dropdownMenuLink">
+                    <div class="dropdown-header">Selecionar Data:</div>
+                    <div class="px-3 py-2" style="width: 280px;">
+                        <form method="GET">
+                            <label class="small text-gray-600">Data:</label>
+                            <input type="date"
+                                   class="form-control form-control-sm mb-2"
+                                   name="data"
+                                   value="{{ request.GET.data|default:'' }}">
+                            <button class="btn btn-primary btn-sm btn-block" type="submit">
+                                Carregar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body" style="height: calc(100% - 70px); padding: 0;">
+            <div class="chart-area">
+                {% if html_content and not "Nenhuma rota encontrada" in html_content %}
+                    <iframe id="mapFrame" title="Mapa de entregas" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+                {% elif html_content and "Nenhuma rota encontrada" in html_content %}
+                    <div class="message-center">
+                        <div>
+                            <i class="fas fa-search fa-4x text-warning mb-3"></i>
+                            <h4>Nenhuma rota encontrada para essa data</h4>
+                            <p class="text-muted">Tente uma data diferente ou verifique se há entregas cadastradas</p>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="message-center">
+                        <div>
+                            <i class="fas fa-map-marked-alt fa-4x text-primary mb-3"></i>
+                            <h4>Selecione uma data para visualizar o mapa</h4>
+                            <p class="text-muted">Use o menu no canto superior direito</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// eslint-disable-next-line Git: (AT-roger)
+{% if html_content and not "Nenhuma rota encontrada" in html_content %}
+document.addEventListener('DOMContentLoaded', function() {
+    const iframe = document.getElementById('mapFrame');
+    const htmlContent = "{{ html_content|escapejs }}";
+
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+
+    iframe.src = url;
+    iframe.onload = () => URL.revokeObjectURL(url);
+});
+{% endif %}
+</script>
+{% endblock %}

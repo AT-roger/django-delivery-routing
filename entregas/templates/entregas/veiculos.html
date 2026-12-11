@@ -1,0 +1,139 @@
+{% extends 'entregas/base.html' %}
+
+{% block title %}Veículos - Entregas ML{% endblock %}
+
+{% block content %}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Lista de Veículos</h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="form-row mb-3">
+            <div class="col-md-2"><input name="placa" value="{{ placa }}" class="form-control" placeholder="Placa"></div>
+            <div class="col-md-2"><input name="modelo" value="{{ modelo }}" class="form-control" placeholder="Modelo"></div>
+            <div class="col-md-2"><input name="ano" value="{{ ano }}" class="form-control" placeholder="Ano"></div>
+            <div class="col-md-2">
+                <select name="pais" class="form-control">
+                    <option value="">Todos os países</option>
+                    {% for p, nome in veiculos.paginator.object_list.model.MERCOSUL_PAIS_CHOICES %}
+                        <option value="{{ p }}" {% if pais == p %}selected{% endif %}>{{ nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-control">
+                    <option value="">Todos os status</option>
+                    <option value="Funcionando" {% if status == 'Funcionando' %}selected{% endif %}>Funcionando</option>
+                    <option value="Manutenção" {% if status == 'Manutenção' %}selected{% endif %}>Manutenção</option>
+                    <option value="Inativo" {% if status == 'Inativo' %}selected{% endif %}>Inativo</option>
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-primary btn-block">Filtrar</button></div>
+        </form>
+
+        <p><strong>{{ total_resultados }}</strong> veículos encontrados</p>
+
+        <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th><a href="?ordenar_por=placa&{{ filtros_url }}">Placa</a></th>
+                        <th><a href="?ordenar_por=modelo&{{ filtros_url }}">Modelo</a></th>
+                        <th><a href="?ordenar_por=ano&{{ filtros_url }}">Ano</a></th>
+                        <th><a href="?ordenar_por=pais&{{ filtros_url }}">País</a></th>
+                        <th><a href="?ordenar_por=capacidade&{{ filtros_url }}">Capacidade</a></th>
+                        <th><a href="?ordenar_por=status&{{ filtros_url }}">Status</a></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for veiculo in veiculos %}
+                    <tr>
+                        <td>{{ veiculo.placa }}</td>
+                        <td>{{ veiculo.modelo }}</td>
+                        <td>{{ veiculo.ano }}</td>
+                        <td>{{ veiculo.pais }}</td>
+                        <td>{{ veiculo.capacidade }} Items</td>
+                        <td><span class="badge badge-info">{{ veiculo.status }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center">Nenhum veículo encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação Corrigida -->
+        {% if veiculos.has_other_pages %}
+        <nav aria-label="Navegação de páginas">
+            <ul class="pagination justify-content-center">
+                <!-- Primeira página -->
+                {% if veiculos.number > 3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1&{{ filtros_url }}" aria-label="Primeira página">
+                            <span aria-hidden="true">&laquo;&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Página anterior -->
+                {% if veiculos.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ veiculos.previous_page_number }}&{{ filtros_url }}" aria-label="Página anterior">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Páginas ao redor da atual -->
+                {% for page_num in veiculos.paginator.page_range %}
+                    {% if page_num == veiculos.number %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                    {% elif page_num > veiculos.number|add:'-3' and page_num < veiculos.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_num }}&{{ filtros_url }}">{{ page_num }}</a>
+                        </li>
+                    {% elif page_num == veiculos.number|add:'-3' and page_num > 1 %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% elif page_num == veiculos.number|add:'3' and page_num < veiculos.paginator.num_pages %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Próxima página -->
+                {% if veiculos.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ veiculos.next_page_number }}&{{ filtros_url }}" aria-label="Próxima página">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Última página -->
+                {% if veiculos.number < veiculos.paginator.num_pages|add:'-2' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ veiculos.paginator.num_pages }}&{{ filtros_url }}" aria-label="Última página">
+                            <span aria-hidden="true">&raquo;&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <!-- Informações da paginação -->
+        <div class="text-center text-muted mt-2">
+            <small>
+                Página {{ veiculos.number }} de {{ veiculos.paginator.num_pages }}
+                ({{ veiculos.start_index }}-{{ veiculos.end_index }} de {{ veiculos.paginator.count }} resultados)
+            </small>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

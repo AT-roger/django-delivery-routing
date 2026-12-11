@@ -1,6 +1,8 @@
 from django.apps import AppConfig
 
-
 class EntregasConfig(AppConfig):
-    default_auto_field = "django.db.models.BigAutoField"
-    name = "entregas"
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'entregas'
+
+    def ready(self):
+        import entregas.signals  # importa o arquivo que conecta os signals
