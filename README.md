@@ -6,6 +6,10 @@ Este repositório inclui código, migrações e recursos da interface. Cada inst
 
 ## Capturas do sistema
 
+### Mapa de entregas de 19 de agosto de 2025
+
+![Captura do painel de entregas com os trajetos de 19 de agosto de 2025](docs/img/mapa-19-08-2025.jpg)
+
 As capturas da lista de entregas e do histórico de auditoria usam dados fictícios.
 
 <details>
