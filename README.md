@@ -2,6 +2,12 @@
 
 Protótipo de painel de entregas com autenticação Django e um mapa interativo de Fortaleza, gerado com Folium. O mapa inclui pontos demonstrativos, minimapa e controle de localização do navegador.
 
+## Notebook de roteirização
+
+O [notebook de experimentos](notebooks/LassaUpdateAPIDB.ipynb) reúne a preparação de dados geográficos de Fortaleza, a simulação de entregas, o agrupamento de destinos e a comparação de métodos de roteirização, incluindo vizinho mais próximo e 2-opt. A versão original está no [Google Colab](https://colab.research.google.com/drive/1w0VfhTtjRizlPUfEVmGWfPVsABMDUkbs).
+
+As células que carregam o GeoJSON dos bairros e o CSV de entregas usam caminhos do Google Drive. As células que gravam entregas e rotas esperam o esquema SQLite do trabalho original. Execute esses experimentos em um diretório separado, com uma cópia descartável do banco e seus próprios arquivos de entrada. O notebook está versionado sem as saídas salvas das células.
+
 ## Executar localmente
 
 Use Python 3.10 ou superior. Crie e ative um ambiente virtual, depois instale as dependências.
