@@ -6,9 +6,7 @@ Este repositório inclui código, migrações e recursos da interface. Cada inst
 
 ## Capturas do sistema
 
-As capturas abaixo usam dados fictícios. O mapa é esquemático e mostra duas rotas de exemplo.
-
-![Painel com mapa esquemático, duas rotas e seis paradas fictícias](docs/img/mapa-de-entregas.png)
+As capturas da lista de entregas e do histórico de auditoria usam dados fictícios.
 
 <details>
 <summary>Ver lista de entregas</summary>
